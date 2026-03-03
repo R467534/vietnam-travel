@@ -1,33 +1,577 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vietnam Travel</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ベトナム縦断＆大阪前泊 パーフェクトガイド</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* ベトナムらしい温かみのあるカラーパレット */
+      --bg-color: #F8FAFC;
+      --primary: #E53935; /* ベトナム国旗の赤 */
+      --secondary: #FFB300; /* 星の黄色 */
+      --accent: #00897B; /* 自然の緑 */
+      --text-main: #1E293B;
+      --text-light: #64748B;
+      --card-bg: #FFFFFF;
+      --border-color: #E2E8F0;
+      --nav-height: 70px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(var(--nav-height) + 10px);
+    }
+
+    .container { max-width: 600px; margin: 0 auto; min-height: 100vh; position: relative; }
+
+    /* ページ切り替えアニメーション */
+    .page { display: none; opacity: 0; transition: opacity 0.3s ease; }
+    .page.active { display: block; opacity: 1; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ヒーローヘッダー (画像入り) */
+    .hero-header {
+      position: relative;
+      height: 280px;
+      border-radius: 0 0 30px 30px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 30px 20px;
+      color: white;
+      text-align: left;
+    }
+    .hero-header::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.7) 100%);
+      z-index: 1;
+    }
+    .hero-bg {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-content h1 { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.2; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .hero-content p { font-size: 14px; opacity: 0.9; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+    
+    .badge {
+      display: inline-block; background: var(--secondary); color: #333;
+      padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 10px;
+    }
+
+    /* セクション共通 */
+    .section { padding: 25px 20px 0; }
+    .section-title {
+      font-size: 20px; font-weight: 700; margin-bottom: 15px; color: var(--text-main);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* カードデザイン共通 */
+    .card {
+      background: var(--card-bg); border-radius: 20px; padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px;
+      border: 1px solid rgba(0,0,0,0.02);
+    }
+
+    /* 旅費カード */
+    .budget-members {
+      text-align: center; font-weight: bold; background: #FFF8E1;
+      padding: 10px; border-radius: 12px; margin-bottom: 15px; color: #F57F17; font-size: 14px;
+    }
+    .budget-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
+      border-bottom: 1px dashed var(--border-color); font-size: 14px;
+    }
+    .budget-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .budget-label { font-weight: 600; display: flex; align-items: center; gap: 6px;}
+    .budget-amount { text-align: right; }
+    .budget-amount strong { display: block; font-size: 16px; color: var(--primary); font-family: 'Poppins', sans-serif;}
+    .budget-amount span { font-size: 11px; color: var(--text-light); }
+
+    /* 画像付きリスト (観光地・グルメ用) */
+    .visual-list { list-style: none; }
+    .visual-item {
+      display: flex; gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);
+    }
+    .visual-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .visual-img {
+      width: 80px; height: 80px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .visual-text h4 { color: var(--text-main); font-size: 15px; margin-bottom: 4px; font-weight: 700; }
+    .visual-text p { color: var(--text-light); font-size: 13px; line-height: 1.5; }
+
+    /* タイムライン */
+    .timeline { position: relative; padding-left: 20px; margin-top: 10px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 5px; top: 0; bottom: 0;
+      width: 2px; background-color: #E2E8F0;
+    }
+    .tl-item { position: relative; margin-bottom: 25px; }
+    .tl-item:last-child { margin-bottom: 5px; }
+    .tl-icon {
+      position: absolute; left: -25px; top: 0; width: 22px; height: 22px;
+      background: var(--card-bg); border: 2px solid var(--primary); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; z-index: 2;
+    }
+    .tl-icon.hotel { border-color: var(--accent); }
+    .tl-icon.free { border-color: var(--secondary); }
+    
+    .tl-time { font-family: 'Poppins', sans-serif; font-size: 13px; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
+    .tl-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
+    .tl-desc { font-size: 13px; color: var(--text-light); background: #F8FAFC; padding: 8px 12px; border-radius: 8px; margin-top: 6px;}
+
+    .map-btn {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 6px 14px;
+      background: var(--accent); color: white; text-decoration: none; font-size: 12px; font-weight: bold;
+      border-radius: 20px; transition: transform 0.1s;
+    }
+    .map-btn:active { transform: scale(0.95); }
+
+    /* アラート・メモボックス */
+    .alert-box {
+      background: #FEF2F2; border-left: 4px solid #EF4444;
+      padding: 15px; border-radius: 0 12px 12px 0; margin-bottom: 20px; font-size: 13px;
+    }
+    .alert-box.info { background: #F0FDF4; border-left-color: #22C55E; }
+    .alert-box strong { color: #1E293B; display: block; margin-bottom: 5px; font-size: 14px;}
+
+    /* ボトムナビゲーション */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+      display: flex; justify-content: space-around; align-items: center;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.05); z-index: 1000;
+      padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--border-color);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #94A3B8; text-decoration: none; font-size: 10px; font-weight: 700;
+      width: 20%; cursor: pointer; transition: all 0.2s; position: relative;
+    }
+    .nav-item.active { color: var(--primary); transform: translateY(-2px); }
+    .nav-item .icon { font-size: 22px; margin-bottom: 4px; transition: transform 0.2s;}
+    .nav-item.active .icon { transform: scale(1.1); }
+    
+    /* 忘れ物リスト */
+    .checklist { list-style: none; }
+    .checklist li {
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; font-size: 14px; color: var(--text-main);
+    }
+    .checklist li::before { content: '✅'; font-size: 16px; flex-shrink: 0; }
+    .checklist strong { color: var(--primary); }
+
+  </style>
 </head>
 <body>
-    <header>
-        <h1>Welcome to Vietnam Travel</h1>
+
+<div class="container">
+
+  <!-- ==============================================
+       [1] ホーム（サマリー＆旅費＆全体旅程）
+  =============================================== -->
+  <div id="page-home" class="page active">
+    <header class="hero-header">
+      <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="ベトナム風景" class="hero-bg">
+      <div class="hero-content">
+        <div class="badge">Rintaro & Yuga</div>
+        <h1>Vietnam & Osaka</h1>
+        <p>2026.03.11 - 03.24 (13泊14日)</p>
+      </div>
     </header>
-    <main>
-        <section>
-            <h2>Explore the Beauty of Vietnam</h2>
-            <p>Discover the stunning landscapes and vibrant culture of Vietnam.</p>
-        </section>
-        <section>
-            <h2>Popular Destinations</h2>
-            <ul>
-                <li>Ha Long Bay</li>
-                <li>Hanoi</li>
-                <li>Ho Chi Minh City</li>
-                <li>Hue</li>
-                <li>Phuket</li>
-            </ul>
-        </section>
-    </main>
-    <footer>
-        <p>&copy; 2026 Vietnam Travel. All rights reserved.</p>
-    </footer>
+
+    <section class="section">
+      <h2 class="section-title">💰 Budget Summary</h2>
+      <div class="card">
+        <div class="budget-members">🧑‍🤝‍🧑 参加者: 2名 (割り勘表示)</div>
+        <div class="budget-row">
+          <div class="budget-label">🛫 羽田→神戸 (航空券)</div>
+          <div class="budget-amount"><strong>¥19,801</strong><span>(1人: ¥9,900)</span></div>
+        </div>
+        <div class="budget-row">
+          <div class="budget-label">🐙 大阪ホテル (1泊)</div>
+          <div class="budget-amount"><strong>¥2,519</strong><span>(1人: ¥1,260)</span></div>
+        </div>
+        <div class="budget-row">
+          <div class="budget-label">✈️ 国際・国内航空券 (全)</div>
+          <div class="budget-amount"><strong>¥158,180</strong><span>(1人: ¥79,090)</span></div>
+        </div>
+        <div class="budget-row">
+          <div class="budget-label">🍜 ハノイホテル (4泊)</div>
+          <div class="budget-amount"><strong>¥18,528</strong><span>(1人: ¥9,264)</span></div>
+        </div>
+        <div class="budget-row">
+          <div class="budget-label">🏖️ ダナンホテル (3泊)</div>
+          <div class="budget-amount"><strong>VND 1,590,779</strong><span>(1人: VND 795,390)</span></div>
+        </div>
+        <div class="budget-row">
+          <div class="budget-label">☕ H.C.Mホテル (4泊)</div>
+          <div class="budget-amount"><strong>VND 1,901,645</strong><span>(1人: VND 950,823)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">🎒 必須チェックリスト</h2>
+      <div class="card">
+        <ul class="checklist">
+          <li><div><strong>パスポート</strong><br><span style="font-size: 12px; color: var(--text-light);">有効期限6ヶ月以上必須！出発前に必ず確認。</span></div></li>
+          <li><div><strong>航空券のeチケット控え</strong><br><span style="font-size: 12px; color: var(--text-light);">入国審査で帰りのチケット提示を求められます。</span></div></li>
+          <li><div><strong>クレジットカード & 現金</strong><br><span style="font-size: 12px; color: var(--text-light);">VISA/Master推奨。Grab登録に必須。現金は現地で両替。</span></div></li>
+          <li><div><strong>モバイルバッテリー</strong><br><span style="font-size: 12px; color: var(--text-light);">Grabやマップで酷使します。手荷物へ！</span></div></li>
+          <li><div><strong>胃腸薬・正露丸</strong><br><span style="font-size: 12px; color: var(--text-light);">水や氷でお腹を壊すことがあるので絶対に持参。</span></div></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ==============================================
+       [2] 大阪（前泊）
+  =============================================== -->
+  <div id="page-osaka" class="page">
+    <header class="hero-header">
+      <img src="https://images.unsplash.com/photo-1590559899731-a382839ceaca?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="大阪風景" class="hero-bg">
+      <div class="hero-content">
+        <div class="badge">Osaka</div>
+        <h1>大阪（前泊）</h1>
+        <p>3/11(水) - 3/12(木)</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="alert-box info">
+        <strong>🚇 移動のヒント</strong>
+        翌日の関空への移動は、南海電鉄の「特急ラピート」か「空港急行」、またはJRの「特急はるか」「関空快速」が便利です。ICOCAやSuicaが使えます。
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🗓️ スケジュール</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/11 07:45 - 09:05</div>
+            <div class="tl-title">羽田(HND) → 神戸(UKB)</div>
+            <div class="tl-desc">便名: BC 101<br>到着後、ポートライナーとJR等で大阪市内へ。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon hotel">🏨</div><div class="tl-time">3/11 15:00以降</div>
+            <div class="tl-title">ホテル チェックイン</div>
+            <div class="tl-desc">BESTIE - DOYANEN HOTELS</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=BESTIE+-+DOYANEN+HOTELS+OSAKA" target="_blank" class="map-btn">📍 Google Mapで開く</a>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/12 15:30発</div>
+            <div class="tl-title">関西国際空港(KIX)から出国</div>
+            <div class="tl-desc">※国際線のため13:30には関空到着推奨。<br>ホテルを12時ごろ出発目安。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🎯 大阪のお楽しみ</h3>
+        <ul class="visual-list">
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1621254397022-38605e55b6fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="新世界" class="visual-img">
+            <div class="visual-text">
+              <h4>新世界で串カツ</h4>
+              <p>ホテルから近い新世界エリアへ。通天閣を見上げながら「だるま」や「八重勝」でソース二度漬け禁止の串カツをビールと！</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1583262650117-640f1a6fba94?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="道頓堀" class="visual-img">
+            <div class="visual-text">
+              <h4>道頓堀のネオン街</h4>
+              <p>グリコサインの前で記念撮影。「わなか」のアツアツたこ焼きを食べ歩きしながら前夜祭を楽しんでください。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ==============================================
+       [3] ハノイ（北部）
+  =============================================== -->
+  <div id="page-hanoi" class="page">
+    <header class="hero-header">
+      <img src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="ハノイ風景" class="hero-bg">
+      <div class="hero-content">
+        <div class="badge">Hanoi</div>
+        <h1>ハノイ（北部）</h1>
+        <p>3/12(木) - 3/16(月) [4泊]</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="alert-box">
+        <strong>🚕 【超重要】移動は「Grab」一択！</strong>
+        流しのタクシーはぼったくりが横行しています。空港からも街の移動も全て配車アプリ「Grab」を使用してください。明朗会計で言葉の壁もありません。
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🗓️ スケジュール</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/12 19:15着</div>
+            <div class="tl-title">ノイバイ空港(HAN) 到着</div>
+            <div class="tl-desc">入国審査後、SIM購入・両替を済ませてGrabでホテルへ（約40分）。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon hotel">🏨</div><div class="tl-time">3/12 夜</div>
+            <div class="tl-title">ホテル チェックイン</div>
+            <div class="tl-desc">Hanoi 20 Hotel & Apartment</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Hanoi+20+Hotel+%26+Apartment" target="_blank" class="map-btn">📍 Google Mapで開く</a>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon free">🚶</div><div class="tl-time">3/13(金) - 3/15(日)</div>
+            <div class="tl-title">ハノイ自由行動</div>
+            <div class="tl-desc">※中日にハロン湾ツアーを入れるのがおすすめ。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/16 14:45発</div>
+            <div class="tl-title">ノイバイ空港(HAN) 出発</div>
+            <div class="tl-desc">国内線でダナンへ。12:45には空港到着を。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🎯 観光＆グルメ</h3>
+        <ul class="visual-list">
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1563492065599-3520f775eeed?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="フォー" class="visual-img">
+            <div class="visual-text">
+              <h4>本場の「フォー」と「ブンチャ」</h4>
+              <p>朝ごはんは「Phở Gia Truyền」の牛肉フォー。昼はオバマ元大統領も食べた「Bun Cha Huong Lien」の炭火焼き肉つけ麺を！</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1590480924907-73591a3c7136?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="ハロン湾" class="visual-img">
+            <div class="visual-text">
+              <h4>世界遺産 ハロン湾</h4>
+              <p>Klookなどで日帰りクルーズツアーを予約。水墨画のような絶景の中でシーフードランチを楽しめます。</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1574581561570-5b56553258f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="コーヒー" class="visual-img">
+            <div class="visual-text">
+              <h4>エッグコーヒーとチョコ</h4>
+              <p>発祥の店「Cafe Giang」で甘いエッグコーヒーを。お土産は高級カカオ「MAROU（マルゥ）」の直営店で。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ==============================================
+       [4] ダナン（中部）
+  =============================================== -->
+  <div id="page-danang" class="page">
+    <header class="hero-header">
+      <img src="https://images.unsplash.com/photo-1558281313-098de7e5d806?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="ダナン風景" class="hero-bg">
+      <div class="hero-content">
+        <div class="badge">Danang</div>
+        <h1>ダナン（中部）</h1>
+        <p>3/16(月) - 3/19(木) [3泊]</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="alert-box info">
+        <strong>🚗 ホイアンへの行き方</strong>
+        世界遺産の街「ホイアン」までは、ダナンからGrabで片道40分（約1500〜2000円）。割り勘なら激安です。帰りもホイアンでGrabが捕まります。
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🗓️ スケジュール</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/16 16:05着</div>
+            <div class="tl-title">ダナン空港(DAD) 到着</div>
+            <div class="tl-desc">空港からホテルへはGrabで約15分。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon hotel">🏨</div><div class="tl-time">3/16 夕方</div>
+            <div class="tl-title">ホテル チェックイン</div>
+            <div class="tl-desc">ANFADA Hotel Danang</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=ANFADA+Hotel+Danang" target="_blank" class="map-btn">📍 Google Mapで開く</a>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon free">🚶</div><div class="tl-time">3/17(火) - 3/18(水)</div>
+            <div class="tl-title">ダナン自由行動</div>
+            <div class="tl-desc">夕方からホイアンへ行くのが鉄板コース。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/19 08:15発</div>
+            <div class="tl-title">ダナン空港(DAD) 出発</div>
+            <div class="tl-desc">国内線でホーチミンへ。朝早いので、ホテルを6:30には出発してください。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🎯 観光＆グルメ</h3>
+        <ul class="visual-list">
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="ホイアン" class="visual-img">
+            <div class="visual-text">
+              <h4>夜のホイアン旧市街</h4>
+              <p>16時頃にダナンを出発し、暗くなると街中がランタンの灯りに包まれる絶景を。ナイトマーケットで雑貨の買い物も。</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1582294158913-9118c7d42cfb?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="神の手" class="visual-img">
+            <div class="visual-text">
+              <h4>バーナーヒルズ（神の手）</h4>
+              <p>巨大な手が橋を支える映えスポット「ゴールデンブリッジ」。ロープウェイで山頂のテーマパークへ行けます。</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1615887023516-9b6bcd559e87?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="シーフード" class="visual-img">
+            <div class="visual-text">
+              <h4>シーフードとミークアン</h4>
+              <p>ミーケビーチ沿いの「Be Man」等で新鮮な海鮮BBQを。お昼は名物の汁なし和え麺「ミークアン」がおすすめ。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ==============================================
+       [5] ホーチミン（南部）
+  =============================================== -->
+  <div id="page-hcm" class="page">
+    <header class="hero-header">
+      <img src="https://images.unsplash.com/photo-1582806216440-424a5af9ab96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="ホーチミン風景" class="hero-bg">
+      <div class="hero-content">
+        <div class="badge">Ho Chi Minh</div>
+        <h1>ホーチミン（南部）</h1>
+        <p>3/19(木) - 3/24(火) [4泊]</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="alert-box">
+        <strong>⚠️ スマホのひったくりに注意！</strong>
+        バイクの数が尋常じゃありません。道端でスマホを出して地図を見ていると、バイクで通りざまにひったくられる事件が頻発しています。スマホを見る時は道の端に寄り、壁を背にするなど警戒を！
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🗓️ スケジュール</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/19 09:45着</div>
+            <div class="tl-title">タンソンニャット空港(SGN) 到着</div>
+            <div class="tl-desc">空港から市内へはGrabで約30〜40分。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon hotel">🏨</div><div class="tl-time">3/19 14:00</div>
+            <div class="tl-title">ホテル チェックイン</div>
+            <div class="tl-desc">New Star Inn Boutique</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=New+Star+Inn+Boutique+Ho+Chi+Minh" target="_blank" class="map-btn">📍 Google Mapで開く</a>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon free">🚶</div><div class="tl-time">3/20(金) - 3/22(日)</div>
+            <div class="tl-title">ホーチミン自由行動</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon">✈️</div><div class="tl-time">3/23 17:20発</div>
+            <div class="tl-title">帰国！タンソンニャット空港 出発</div>
+            <div class="tl-desc">便名: VJ820 (翌日 3/24 01:00 羽田着)<br>国際線なので15:20には空港へ到着しておくこと。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 15px; font-weight: 700;">🎯 観光＆グルメ</h3>
+        <ul class="visual-list">
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1614914135224-9166f21bc9e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="バインミー" class="visual-img">
+            <div class="visual-text">
+              <h4>最高の「バインミー」</h4>
+              <p>超有名店「Bánh Mì Huỳnh Hoa」の具沢山フランスパンサンドイッチは行列必至。ローカルご飯「コムタム」も必食です。</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1662551408899-73a71b4d0810?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="ピンクの教会" class="visual-img">
+            <div class="visual-text">
+              <h4>映える名所巡り</h4>
+              <p>全身ピンクの「タンディン教会」、フレンチコロニアルの「サイゴン大教会＆中央郵便局」など、写真スポットが満載。</p>
+            </div>
+          </li>
+          <li class="visual-item">
+            <img src="https://images.unsplash.com/photo-1533512969966-56a940422c54?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="市場" class="visual-img">
+            <div class="visual-text">
+              <h4>市場とカオスな夜</h4>
+              <p>「ベンタイン市場」でお土産の値段交渉バトル。夜はネオンと爆音音楽のカオスなバックパッカー街「ブイビエン通り」へ！</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+    </div> <!-- /.container -->
+
+<!-- ==============================================
+     ボトムナビゲーション
+=============================================== -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="switchPage('home', this)">
+    <div class="icon">🏠</div>
+    <span>Home</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('osaka', this)">
+    <div class="icon">🐙</div>
+    <span>Osaka</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('hanoi', this)">
+    <div class="icon">🍜</div>
+    <span>Hanoi</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('danang', this)">
+    <div class="icon">🏖️</div>
+    <span>Danang</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('hcm', this)">
+    <div class="icon">☕</div>
+    <span>H.C.M</span>
+  </div>
+</nav>
+
+<!-- ページ切り替え用スクリプト -->
+<script>
+  function switchPage(pageId, navElement) {
+    const pages = document.querySelectorAll('.page');
+    pages.forEach(page => page.classList.remove('active'));
+
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => item.classList.remove('active'));
+
+    document.getElementById('page-' + pageId).classList.add('active');
+    navElement.classList.add('active');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
 </body>
 </html>
